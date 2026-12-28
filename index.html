@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>London Run</title>
+<style>
+:root{--ink:#0d1420;--cream:#fff6e0;--red:#d7263d;--gold:#f2b705;--blue:#2f6fd0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:"Gill Sans","Gill Sans MT",Calibri,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000c;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tl{top:16px;left:18px;max-width:min(420px,46vw)}#tl small{color:var(--gold);font-weight:700;font-size:13px}#goal{font-size:18px;line-height:1.3}#tl,#tr{background:#0d1420a6;border-radius:8px;padding:9px 13px}
+#tr{top:14px;right:18px;text-align:right}#stars{font-size:26px;letter-spacing:3px;color:#fff3}#stars b{color:var(--gold)}#stars.on b{animation:bl .8s infinite}@keyframes bl{50%{color:#6db3ff}}
+#cash{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}#bank{font-size:15px;opacity:.85}
+#bl{left:18px;bottom:16px}#map{display:block;width:176px;height:176px;border-radius:50%;border:3px solid var(--cream);background:#26303d;box-shadow:0 3px 14px #0008}
+.bar{height:9px;width:176px;background:#0009;margin-top:6px;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:left}#hp i{background:#e5484d}#ar i{background:#58a6ff}#st{height:4px}#st i{background:var(--gold)}
+#br{right:18px;bottom:16px;text-align:right}#wn{font-size:18px}#am{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}#kit{font-size:14px;opacity:.9;line-height:1.45}
+#cross{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009;padding:0}#cross.hit{background:var(--red);transform:scale(1.8)}
+#prompt{left:50%;top:60%;transform:translateX(-50%);text-align:center;font-size:18px;background:#0d1420d9;padding:9px 16px;border-radius:8px;max-width:88vw}#prompt kbd,.keys kbd{font:700 14px inherit;font-family:inherit;background:var(--cream);color:var(--ink);border-radius:4px;padding:2px 7px;margin-right:6px}#ring{height:4px;background:#fff3;margin-top:7px;border-radius:2px;overflow:hidden}#ring i{display:block;height:100%;background:var(--gold);width:0}
+#toasts{left:50%;top:15%;transform:translateX(-50%);text-align:center;width:min(560px,90vw)}#toasts div{font-size:19px;font-weight:600;margin:4px 0;animation:tin .2s}#toasts .good{color:#a6f0b5}#toasts .bad{color:#ff9d9d}@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+#menu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);background:#0d1420f2;border-radius:10px;padding:18px;border-top:5px solid var(--blue)}#menu h2{font-size:20px;margin-bottom:10px}#menu button{display:flex;gap:12px;width:100%;text-align:left;font:600 17px inherit;font-family:inherit;color:var(--cream);background:#ffffff14;border:0;border-radius:6px;padding:12px;margin-top:6px;cursor:pointer}#menu button:hover{background:var(--blue)}#menu b{color:var(--gold)}
+#red{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 40px #c1121f;opacity:0}
+#big{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d1420e0;pointer-events:none;opacity:0;transition:opacity .35s}#big h1{font-size:clamp(44px,9vw,110px);line-height:1}#big p{font-size:20px;margin-top:10px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:6vh 7vw;background:linear-gradient(90deg,#0d1420f2 0,#0d1420b8 45%,#0d142000 85%);overflow:auto}
+#start h1{font-size:clamp(54px,11vw,140px);line-height:.86;font-weight:800;letter-spacing:-.02em}#start h1 span{display:block;color:var(--red)}#start p{font-size:19px;max-width:34em;line-height:1.45}
+.go{display:flex;gap:10px;flex-wrap:wrap}.go button{font:700 20px inherit;font-family:inherit;padding:14px 26px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer}.go button+button{background:#ffffff26}.go button:focus-visible,#menu button:focus-visible{outline:3px solid var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(2,max-content);gap:7px 30px;font-size:15px}
+#bigmap{position:fixed;inset:0;display:grid;place-items:center;background:#0d1420ee}#bigmap canvas{max-width:96vw;max-height:92vh}
+#touch{position:fixed;inset:0;display:none}#touch.on{display:block}#stick{position:absolute;left:26px;bottom:26px;width:130px;height:130px;border-radius:50%;background:#ffffff1f;border:2px solid #fff5}#nub{position:absolute;left:39px;top:39px;width:52px;height:52px;border-radius:50%;background:#fff9}
+#pads{position:absolute;right:14px;bottom:18px;display:grid;grid-template-columns:repeat(3,66px);gap:8px}#pads button{height:58px;border-radius:12px;border:2px solid #fff5;background:#0d142099;color:var(--cream);font:700 13px inherit;font-family:inherit}#pads .fire{background:#d7263dcc}
+.touching #bl{bottom:auto;top:78px}.touching #map{width:112px;height:112px}.touching .bar{width:112px}.touching #br{right:240px;bottom:18px}.touching #wn,.touching #kit{font-size:13px}.touching #am{font-size:20px}.touching .keys{display:none}
+[hidden]{display:none!important}
+@media(max-height:480px){.keys{display:none}#start{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="London Run game view"></canvas>
+<div id="red"></div>
+<div id="play" hidden>
+  <div class="hud" id="tl"><small id="goaln"></small><div id="goal"></div></div>
+  <div class="hud" id="tr"><div id="stars" aria-label="Wanted level"></div><div id="cash"></div><div id="bank"></div></div>
+  <div class="hud" id="bl"><canvas id="map" width="352" height="352"></canvas><div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div><div class="bar" id="st"><i></i></div></div>
+  <div class="hud" id="br"><div id="wn"></div><div id="am"></div><div id="kit"></div></div>
+  <div class="hud" id="cross"></div>
+  <div class="hud" id="prompt" hidden><span id="ptext"></span><div id="ring"><i></i></div></div>
+  <div class="hud" id="toasts" aria-live="polite"></div>
+</div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="pads"><button data-a="heal">HEAL</button><button data-a="map">MAP</button><button data-a="next">SWAP</button><button data-a="colour">COLOUR</button><button data-h="use">USE</button><button data-a="vehicle">CAR</button><button data-h="run">RUN</button><button data-h="jump">JUMP</button><button data-h="fire" class="fire">FIRE</button></div></div>
+<div id="menu" hidden></div>
+<div id="bigmap" hidden><canvas width="1520" height="1230"></canvas></div>
+<div id="big"><h1></h1><p></p></div>
+<main id="start">
+  <h1>London <span>Run</span></h1>
+  <p id="lead">You wake up in HMP Blackgate with nothing but an orange jumpsuit. Break out, get kitted up and take the city.</p>
+  <div class="go"><button id="new">New game</button><button id="cont" hidden>Continue</button></div>
+  <div class="keys">
+    <span><kbd>W A S D</kbd>move, drive</span><span><kbd>Mouse</kbd>look, fire or spray</span>
+    <span><kbd>E</kbd>use, buy, rob (hold)</span><span><kbd>F</kbd>get in or out of a car</span>
+    <span><kbd>Shift</kbd>sprint</span><span><kbd>Space</kbd>jump, handbrake</span>
+    <span><kbd>1 to 7</kbd>weapons, 7 is spray</span><span><kbd>C</kbd>spray colour</span>
+    <span><kbd>R</kbd>reload</span><span><kbd>H</kbd>use medical kit</span>
+    <span><kbd>M</kbd>map</span><span><kbd>Esc</kbd>pause</span>
+  </div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
